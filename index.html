@@ -582,7 +582,7 @@
       ใช้นิ้วปัดวงล้อเพื่อหมุนได้เลย
     </div>
     <button id="spinBtn" class="spin-btn">หมุนรับโบนัสปีใหม่</button>
-    <div class="fineprint">✦ ONE SPIN PER GUEST ✦</div>
+    <div class="fineprint">✦ MERRY CHRISTMAS ✦</div>
   </div>
 
   <script>
@@ -1091,10 +1091,12 @@
 
     /* ---------- จำกัด 1 ครั้งต่อเครื่อง ---------- */
     // true = หมุนได้ 1 ครั้งต่อเครื่อง (รีเฟรชแล้วจะเห็นผลเดิม) / false = รีเฟรชแล้วหมุนใหม่ได้
-    const ONE_SPIN_PER_DEVICE = true;
+    const ONE_SPIN_PER_DEVICE = false;
     const STORAGE_KEY = 'catalog-lucky-wheel-xmas';
     // ใส่ ?reset=1 ต่อท้ายลิงก์ เพื่อล้างสิทธิ์ตอนทดสอบ
-    try { if (new URLSearchParams(location.search).has('reset')) localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    try {
+      if (!ONE_SPIN_PER_DEVICE || new URLSearchParams(location.search).has('reset')) localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {}
 
     function saveResult(prizeIndex, angle) {
       if (!ONE_SPIN_PER_DEVICE) return;
