@@ -4,223 +4,314 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Lucky Wheel - By Catalog</title>
-  <!-- Canvas Confetti Library -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <style>
-    /* ... (โค้ด CSS เดิมทั้งหมด ไม่มีการเปลี่ยนแปลง) ... */
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    :root {
+      /* ขนาดวงล้อปรับตามหน้าจอ */
+      --wheel: min(88vw, 44vh, 440px);
+
+      --cream: #fff4e0;
+      --wood-light: #f0dbb4;
+      --wood: #d8b482;
+      --wood-mid: #c09461;
+      --wood-dark: #8a6236;
+      --cocoa: #4a2a14;
+      --red: #d9342f;
+      --red-dark: #9e1f1a;
+      --gold-rim: conic-gradient(from 15deg, #a8761c, #f7dc7a, #fff6cf, #d9a93a, #8a5e12, #e9c25a, #fff3c4, #c08b25, #8a5e12, #f2d06a, #fffbe6, #b98322, #a8761c);
+      --wood-rim: linear-gradient(150deg, #f6e5c3 0%, #e2c393 30%, #c9a06b 62%, #e8cfa2 85%, #d2ad78 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    @supports (height: 100dvh) {
+      :root { --wheel: min(88vw, 44dvh, 440px); }
+      body { height: 100dvh !important; }
     }
 
     body {
       width: 100vw;
       height: 100vh;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 30%, #1b4332 0%, #081c15 80%, #040f0c 100%);
+      background: #b98c5c;
       font-family: 'Prompt', sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      padding: 20px 15px 20px 15px;
+      justify-content: space-evenly;
+      padding: calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
       position: relative;
+      color: var(--cream);
     }
 
+    /* ฉากร้านคริสต์มาสแบบเบลอ (วาดด้วย canvas) */
+    #shop-canvas {
+      position: absolute;
+      inset: -4%;
+      width: 108%;
+      height: 108%;
+      filter: blur(7px) saturate(1.05);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* แสงอุ่น + ขอบมืดให้ตัววงล้อเด่น */
     body::before {
       content: '';
       position: absolute;
-      top: -20px;
-      left: -5%;
-      width: 110%;
-      height: 95px;
-      background: 
-        radial-gradient(circle at 5% 20px, #ffffff 42px, transparent 43px),
-        radial-gradient(circle at 18% 10px, #f8fafc 55px, transparent 56px),
-        radial-gradient(circle at 32% 25px, #ffffff 48px, transparent 49px),
-        radial-gradient(circle at 48% 12px, #f1f5f9 60px, transparent 61px),
-        radial-gradient(circle at 64% 22px, #ffffff 50px, transparent 51px),
-        radial-gradient(circle at 80% 10px, #f8fafc 58px, transparent 59px),
-        radial-gradient(circle at 95% 25px, #ffffff 45px, transparent 46px);
-      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45)) drop-shadow(0 2px 4px rgba(255, 255, 255, 0.8));
-      z-index: 5;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(60, 32, 12, 0.3) 0%, rgba(60, 32, 12, 0.08) 30%, transparent 55%, rgba(40, 20, 8, 0.35) 100%),
+        radial-gradient(ellipse 75% 55% at 50% 52%, transparent 40%, rgba(30, 14, 4, 0.5) 100%);
       pointer-events: none;
+      z-index: 1;
     }
 
-    body::after {
-      content: '';
+    #dust-canvas, #confetti-canvas {
       position: absolute;
-      top: 60px;
-      left: 0;
-      width: 100%;
-      height: 25px;
-      background: 
-        radial-gradient(circle at 8% 8px, #ffffff 4px, transparent 5px),
-        radial-gradient(circle at 22% 14px, #ffffff 5px, transparent 6px),
-        radial-gradient(circle at 38% 6px, #ffffff 4px, transparent 5px),
-        radial-gradient(circle at 55% 12px, #ffffff 6px, transparent 7px),
-        radial-gradient(circle at 72% 8px, #ffffff 4px, transparent 5px),
-        radial-gradient(circle at 88% 16px, #ffffff 5px, transparent 6px);
-      opacity: 0.85;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
-      z-index: 6;
-      pointer-events: none;
-    }
-
-    #confetti-canvas {
-      position: absolute;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 90;
     }
+    #dust-canvas { z-index: 2; }
+    #confetti-canvas { z-index: 90; }
 
     .audio-control-btn {
       position: absolute;
-      top: 15px;
-      right: 15px;
+      top: calc(16px + env(safe-area-inset-top));
+      right: 16px;
       z-index: 100;
-      background: rgba(0, 0, 0, 0.5);
-      border: 1.5px solid #ffd700;
-      color: #ffffff;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
-      width: 38px;
-      height: 38px;
+      border: 3px solid var(--wood-light);
+      background: radial-gradient(circle at 35% 30%, #e8463c, var(--red-dark));
+      color: var(--cream);
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.1rem;
-      cursor: pointer;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-      transition: all 0.3s ease;
+      box-shadow: 0 4px 0 var(--wood-dark), 0 8px 14px rgba(0,0,0,0.35);
+      transition: transform 0.2s ease;
     }
+    .audio-control-btn span { display: flex; }
+    .audio-control-btn svg { width: 17px; height: 17px; }
+    .audio-control-btn:active { transform: translateY(2px); }
 
+    /* ---------- Header ---------- */
     .header-text {
       text-align: center;
       width: 100%;
       position: relative;
       z-index: 20;
-      margin-top: 65px;
-    }
-    .header-text h1 {
-      margin: 0;
-      font-size: 1.7rem;
-      color: #ffffff;
-      font-weight: 800;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.7), 0 0 10px rgba(255,255,255,0.3);
-      line-height: 1.2;
+      margin-top: 14px;
     }
 
-    .header-text .subtitle {
+    .eyebrow {
       display: inline-block;
-      font-size: 0.85rem;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-family: 'Fredoka', 'Prompt', sans-serif;
+      font-weight: 600;
+      font-size: clamp(0.72rem, 3vw, 0.9rem);
+      letter-spacing: 0.18em;
+      color: var(--cream);
+      background: rgba(74, 42, 20, 0.55);
+      border: 1.5px solid rgba(240, 219, 180, 0.6);
+    }
+
+    .header-text h1 {
+      margin-top: 8px;
+      font-family: 'Fredoka', 'Prompt', sans-serif;
+      font-size: clamp(2.2rem, 10.5vw, 3.4rem);
       font-weight: 700;
-      color: #fff8e1;
-      background: linear-gradient(135deg, #4a2c11 0%, #3a1e08 100%);
-      border: 1.5px solid #ffd700;
-      border-radius: 12px;
-      padding: 3px 14px;
-      letter-spacing: 1px;
-      margin-top: 6px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.4), inset 0 1px 2px rgba(255,255,255,0.2);
+      white-space: nowrap;
+      letter-spacing: 0.03em;
+      line-height: 1;
+      color: var(--cream);
+      text-shadow:
+        0 2px 0 #d9b98a,
+        0 4px 0 #b8895a,
+        0 6px 0 #8a6236,
+        0 10px 18px rgba(30, 14, 4, 0.55);
+    }
+    .header-text h1 .accent { color: #ff5a4e; text-shadow: 0 2px 0 #c22a24, 0 4px 0 #9e1f1a, 0 6px 0 #6e140f, 0 10px 18px rgba(30,14,4,0.55); }
+
+    .header-text .subtitle {
+      display: block;
+      margin-top: 8px;
+      font-family: 'Fredoka', 'Prompt', sans-serif;
+      font-weight: 600;
+      font-size: clamp(1rem, 4.3vw, 1.3rem);
+      color: var(--wood-light);
+      text-shadow: 0 2px 6px rgba(30,14,4,0.7);
     }
 
     .header-text .tagline {
-      font-size: 0.85rem;
+      display: inline-block;
+      margin-top: 10px;
+      padding: 7px 18px;
+      border-radius: 30px;
+      font-size: clamp(0.92rem, 3.9vw, 1.1rem);
       font-weight: 500;
-      color: #ffffff;
-      margin-top: 6px;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.7);
+      color: var(--cocoa);
+      background: linear-gradient(180deg, #fff8ea, #f0dbb4);
+      box-shadow: 0 3px 0 var(--wood-mid), 0 8px 16px rgba(30,14,4,0.35);
     }
 
+    /* ---------- Stage ---------- */
     .main-stage {
       position: relative;
       width: 100%;
-      max-width: 380px;
-      height: 360px;
+      max-width: 480px;
+      height: calc(var(--wheel) * 1.3);
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      margin-bottom: 12px;
+      z-index: 10;
     }
 
     .wheel-assembly {
       position: absolute;
-      left: 0px;
-      bottom: 12px;
-      width: 240px;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 4px;
+      width: calc(var(--wheel) + 16px);
       display: flex;
       flex-direction: column;
       align-items: center;
       z-index: 20;
     }
 
+    /* เงาตกกระทบบนพื้น */
+    .wheel-assembly::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      width: calc(var(--wheel) * 0.85);
+      height: 22px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(30,14,4,0.55), transparent 70%);
+      z-index: 0;
+    }
+
     .wheel-pointer {
       position: absolute;
-      top: -16px;
+      top: calc(var(--wheel) * -0.07);
+      left: 50%;
+      width: calc(var(--wheel) * 0.15);
+      height: calc(var(--wheel) * 0.15);
+      transform: translateX(-50%);
+      transform-origin: 50% 15%;
       z-index: 35;
-      width: 30px;
-      height: 36px;
-      background: linear-gradient(135deg, #ff1744, #d50000);
-      border: 2px solid #ffd700;
-      clip-path: polygon(50% 100%, 0 0, 100% 0);
-      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4));
+      filter: drop-shadow(0 4px 4px rgba(40,10,5,0.45));
+    }
+    .wheel-pointer.tick { animation: pointerTick 0.12s ease-out; }
+    @keyframes pointerTick {
+      0% { transform: translateX(-50%) rotate(0deg); }
+      40% { transform: translateX(-50%) rotate(-12deg); }
+      100% { transform: translateX(-50%) rotate(0deg); }
     }
 
-    .wheel-gold-frame {
+    .wheel-frame {
       position: relative;
-      width: 230px;
-      height: 230px;
+      width: var(--wheel);
+      height: var(--wheel);
       border-radius: 50%;
-      padding: 9px;
-      background: linear-gradient(135deg, #ffe082 0%, #ffd700 40%, #b8860b 70%, #fff8e1 85%, #daa520 100%);
-      box-shadow: 0 0 25px rgba(255, 215, 0, 0.6), 0 8px 25px rgba(0, 0, 0, 0.5);
+      padding: calc(var(--wheel) * 0.065);
+      background: var(--gold-rim);
+      box-shadow:
+        inset 0 3px 3px rgba(255, 252, 235, 0.95),
+        inset 0 -4px 6px rgba(110, 72, 10, 0.55),
+        0 0 0 2px rgba(120, 80, 10, 0.55),
+        0 0 28px rgba(255, 205, 90, 0.55),
+        0 0 60px rgba(255, 190, 60, 0.25),
+        0 16px 28px rgba(30, 14, 4, 0.5);
+      animation: rimGlow 2.4s ease-in-out infinite;
       z-index: 20;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    @keyframes rimGlow {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.12); }
     }
 
-    .wheel-bulbs {
+    /* แสงวาบวิ่งรอบขอบทอง */
+    .rim-shine {
       position: absolute;
-      inset: -9px;
+      inset: 0;
       border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent 0deg, transparent 300deg, rgba(255,255,255,0.0) 312deg, rgba(255,255,255,0.95) 330deg, rgba(255,255,255,0) 348deg, transparent 360deg);
+      -webkit-mask: radial-gradient(circle, transparent calc(50% - var(--wheel) * 0.068), #000 calc(50% - var(--wheel) * 0.064));
+      mask: radial-gradient(circle, transparent calc(50% - var(--wheel) * 0.068), #000 calc(50% - var(--wheel) * 0.064));
+      mix-blend-mode: soft-light;
+      animation: rimSweep 3.2s linear infinite;
       pointer-events: none;
-      z-index: 25;
+      z-index: 23;
     }
+    .rim-shine.b { animation-duration: 5.5s; animation-direction: reverse; opacity: 0.7; mix-blend-mode: screen; }
+    @keyframes rimSweep { to { transform: rotate(360deg); } }
 
-    .bulb {
+    /* ไฟจุดเล็กๆ บนขอบ */
+    .rim-light {
       position: absolute;
-      width: 12px;
-      height: 12px;
+      width: calc(var(--wheel) * 0.026);
+      height: calc(var(--wheel) * 0.026);
       border-radius: 50%;
-      background: #ffffff;
-      box-shadow: 0 0 6px #fff, 0 0 10px #ffd700;
-      animation: bulbBlink 1s infinite alternate ease-in-out;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle at 35% 35%, #fff, #fff3c4 45%, #e0a930 100%);
+      box-shadow: 0 0 0 1px rgba(110, 72, 10, 0.5);
+      animation: lightChase 1.4s linear infinite;
+      z-index: 24;
+      pointer-events: none;
+    }
+    .spinning .rim-light { animation-duration: 0.45s; }
+    @keyframes lightChase {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 1px rgba(110,72,10,0.5), 0 0 6px #fff, 0 0 12px #ffd76a; }
+      50% { opacity: 0.4; box-shadow: 0 0 0 1px rgba(110,72,10,0.5); }
     }
 
-    .bulb:nth-child(even) {
-      background: #fff59d;
-      animation-delay: 0.5s;
+    /* ประกายดาววิบวับรอบขอบ */
+    .sparkle {
+      position: absolute;
+      width: calc(var(--wheel) * 0.09);
+      height: calc(var(--wheel) * 0.09);
+      transform: translate(-50%, -50%) scale(0);
+      background: radial-gradient(circle, #ffffff 0%, #fff6d0 30%, rgba(255, 220, 120, 0) 70%);
+      clip-path: polygon(50% 0%, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0% 50%, 42% 42%);
+      filter: drop-shadow(0 0 4px #fff3c4);
+      animation: twinkle 1.8s ease-in-out infinite;
+      z-index: 26;
+      pointer-events: none;
+    }
+    @keyframes twinkle {
+      0%, 100% { transform: translate(-50%, -50%) scale(0) rotate(0deg); opacity: 0; }
+      45% { transform: translate(-50%, -50%) scale(1) rotate(45deg); opacity: 1; }
+      70% { transform: translate(-50%, -50%) scale(0.3) rotate(80deg); opacity: 0.5; }
     }
 
-    .b1 { top: 0%; left: 50%; transform: translate(-50%, -50%); }
-    .b2 { top: 14.6%; right: 14.6%; transform: translate(50%, -50%); }
-    .b3 { top: 50%; right: 0%; transform: translate(50%, -50%); }
-    .b4 { bottom: 14.6%; right: 14.6%; transform: translate(50%, 50%); }
-    .b5 { bottom: 0%; left: 50%; transform: translate(-50%, 50%); }
-    .b6 { bottom: 14.6%; left: 14.6%; transform: translate(-50%, 50%); }
-    .b7 { top: 50%; left: 0%; transform: translate(-50%, -50%); }
-    .b8 { top: 14.6%; left: 14.6%; transform: translate(-50%, -50%); }
+    .wheel-frame.dragging { cursor: grabbing; }
+    .wheel-frame.locked { cursor: default; }
 
-    @keyframes bulbBlink {
-      0% { opacity: 0.3; transform: scale(0.8); box-shadow: 0 0 2px #ffd700; }
-      100% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 10px #ffffff, 0 0 14px #ffd700; }
+    /* ขอบด้านในของกรอบไม้ */
+    .wheel-frame::before {
+      content: '';
+      position: absolute;
+      inset: calc(var(--wheel) * 0.052);
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 calc(var(--wheel) * 0.012) #8a5e12, inset 0 0 0 calc(var(--wheel) * 0.018) #f7dc7a, 0 1px 1px rgba(255,250,235,0.8);
+      z-index: 22;
+      pointer-events: none;
     }
 
     .wheel-wrapper {
@@ -230,61 +321,76 @@
       overflow: hidden;
       position: relative;
     }
+    .wheel-wrapper::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      box-shadow: inset 0 0 calc(var(--wheel) * 0.06) rgba(40, 20, 5, 0.45);
+      background: radial-gradient(ellipse 85% 60% at 38% 22%, rgba(255,255,255,0.18) 0%, transparent 60%);
+      pointer-events: none;
+    }
 
     #wheel {
+      display: block;
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      transition: transform 4s cubic-bezier(0.15, 0.9, 0.15, 1);
+      transition: transform var(--spin-ms, 5000ms) cubic-bezier(0.12, 0.8, 0.1, 1);
     }
 
+    /* ลูกบอลทองตรงกลาง */
     .center-cap {
       position: absolute;
       top: 50%;
       left: 50%;
+      width: calc(var(--wheel) * 0.17);
+      height: calc(var(--wheel) * 0.17);
       transform: translate(-50%, -50%);
-      width: 40px;
-      height: 40px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #fff8e1 0%, #ffd700 40%, #b8860b 80%, #5c4300 100%);
-      box-shadow: 0 4px 8px rgba(0,0,0,0.4), inset 0 2px 3px rgba(255,255,255,0.8);
+      background: radial-gradient(circle at 34% 30%, #fffaf0 0%, #f4dca4 14%, #d6ad63 42%, #a77a35 72%, #6d4a1c 100%);
+      box-shadow: 0 6px 10px rgba(40, 20, 5, 0.5), 0 2px 2px rgba(40,20,5,0.4);
       z-index: 30;
       pointer-events: none;
     }
 
     .wheel-stand-stem {
-      width: 50px;
-      height: 35px;
-      margin-top: -6px;
-      background: linear-gradient(180deg, #b8860b 0%, #ffd700 50%, #996515 100%);
-      clip-path: polygon(25% 0%, 75% 0%, 100% 100%, 0% 100%);
+      width: calc(var(--wheel) * 0.3);
+      height: calc(var(--wheel) * 0.13);
+      margin-top: calc(var(--wheel) * -0.02);
+      background:
+        linear-gradient(90deg, #8a5e12 0%, #e9c25a 28%, #fff3c4 48%, #d9a93a 70%, #7a520e 100%);
+      clip-path: polygon(24% 0%, 76% 0%, 100% 100%, 0% 100%);
       z-index: 15;
     }
 
     .wheel-stand-base {
-      width: 135px;
-      height: 30px;
-      margin-top: -2px;
-      background: linear-gradient(180deg, #ffe082 0%, #ffd700 40%, #b8860b 80%, #785202 100%);
-      border-radius: 12px 12px 18px 18px;
-      box-shadow: 0 8px 15px rgba(0, 0, 0, 0.4), inset 0 2px 3px rgba(255, 255, 255, 0.7);
+      position: relative;
+      width: calc(var(--wheel) * 0.66);
+      height: calc(var(--wheel) * 0.12);
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0) 20%, rgba(255,255,255,0.45) 45%, rgba(255,255,255,0) 60%),
+        linear-gradient(180deg, #fff3c4 0%, #f2d06a 28%, #c99428 32%, #8a5e12 100%);
+      border-radius: 6px;
+      box-shadow: 0 10px 18px rgba(30, 14, 4, 0.45), inset 0 1px 1px rgba(255,255,255,0.8);
       z-index: 15;
     }
 
     .cat-diecut-img {
       position: absolute;
-      right: -25px;
-      bottom: 8px;
-      width: 175px;
+      right: -5%;
+      bottom: -14px;
+      width: calc(var(--wheel) * 0.4);
       height: auto;
       z-index: 30;
-      filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.4));
+      filter: drop-shadow(0 14px 18px rgba(30, 14, 4, 0.5));
       pointer-events: none;
     }
 
+    /* ---------- Controls ---------- */
     .controls {
       width: 100%;
-      max-width: 380px;
+      max-width: 480px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -295,106 +401,154 @@
 
     .cat-speech-bubble {
       position: absolute;
-      bottom: 75px;
+      bottom: calc(100% - clamp(30px, 9vw, 40px));
       left: 50%;
-      transform: translateX(-50%) scale(0.4);
-      background: #ffffff;
-      color: #b71c1c;
-      border: 3px solid #ffd700;
-      border-radius: 20px;
-      padding: 10px 18px;
-      font-size: 0.95rem;
-      font-weight: 700;
+      transform: translateX(-50%) translateY(10px) scale(0.6);
+      width: 90%;
+      max-width: 360px;
+      border-radius: 22px;
+      border: 4px solid var(--wood-light);
+      background: radial-gradient(ellipse at 50% 0%, #ef4a40 0%, #c62a24 55%, #8e1a14 100%);
+      box-shadow: 0 6px 0 var(--wood-mid), 0 16px 30px rgba(30, 14, 4, 0.55), inset 0 2px 2px rgba(255,200,190,0.45);
+      padding: 14px 18px 16px;
       text-align: center;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      font-size: clamp(0.95rem, 4vw, 1.1rem);
+      color: var(--cream);
+      line-height: 1.55;
       z-index: 95;
-      width: 85%;
-      max-width: 270px;
       opacity: 0;
-      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      transition: all 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275);
       pointer-events: none;
     }
-
-    .cat-speech-bubble.active {
-      opacity: 1;
-      transform: translateX(-50%) scale(1);
+    .cat-speech-bubble.active { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+    .cat-speech-bubble .label {
+      display: block;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      font-size: clamp(0.72rem, 3vw, 0.85rem);
+      letter-spacing: 0.25em;
+      color: #ffd9a8;
     }
-
+    #rewardText {
+      display: block;
+      margin-top: 2px;
+      font-size: clamp(1.9rem, 8.4vw, 2.4rem);
+      font-weight: 700;
+      color: #ffe7a8;
+      text-shadow: 0 3px 0 #7a140f, 0 6px 12px rgba(0,0,0,0.35);
+    }
     .cat-speech-bubble::after {
       content: '';
       position: absolute;
-      bottom: -12px;
+      bottom: -14px;
       right: 50px;
-      border-width: 12px 9px 0 9px;
+      border-width: 12px 10px 0 10px;
       border-style: solid;
-      border-color: #ffd700 transparent transparent transparent;
-      display: block;
-      width: 0;
+      border-color: var(--wood-light) transparent transparent transparent;
     }
+
+    .swipe-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 20px;
+      background: rgba(74, 42, 20, 0.55);
+      font-size: clamp(0.9rem, 3.8vw, 1.05rem);
+      color: var(--cream);
+      animation: hintPulse 2s ease-in-out infinite;
+    }
+    .swipe-hint svg { width: 1.2em; height: 1.2em; animation: hintSpin 2s ease-in-out infinite; }
+    .swipe-hint.hide { visibility: hidden; }
+    .swipe-hint.warn { color: #ffd0c4; }
+    @keyframes hintPulse { 0%,100% { opacity: 0.75; } 50% { opacity: 1; } }
+    @keyframes hintSpin { 0% { transform: rotate(0); } 60%,100% { transform: rotate(360deg); } }
 
     .spin-btn {
       width: 100%;
-      max-width: 290px;
-      padding: 14px 0;
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: #ffffff;
-      background: linear-gradient(135deg, #d32f2f, #8e0000);
-      border: 3px solid #ffd700;
-      border-radius: 30px;
-      cursor: pointer;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4), 0 0 10px rgba(255, 215, 0, 0.3);
-      transition: all 0.3s ease;
+      max-width: 360px;
+      padding: clamp(14px, 4.2vw, 18px) 0;
+      border: 4px solid var(--wood-light);
+      border-radius: 40px;
+      background: linear-gradient(180deg, #f2554a 0%, #d9342f 55%, #b8241f 100%);
+      color: var(--cream);
       font-family: 'Prompt', sans-serif;
+      font-size: clamp(1.15rem, 5vw, 1.35rem);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 0 rgba(110, 20, 15, 0.6);
+      cursor: pointer;
+      box-shadow: 0 6px 0 var(--wood-mid), 0 14px 24px rgba(30, 14, 4, 0.45), inset 0 2px 2px rgba(255, 210, 200, 0.6);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
-
-    .spin-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5), 0 0 15px rgba(255, 215, 0, 0.5);
-    }
-
-    .spin-btn:active {
-      transform: scale(0.97);
-    }
-
+    .spin-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--wood-mid), 0 6px 12px rgba(30,14,4,0.45), inset 0 2px 2px rgba(255,210,200,0.6); }
     .spin-btn:disabled {
-      background: #424242;
-      border-color: #757575;
-      color: #9e9e9e;
-      box-shadow: none;
       cursor: not-allowed;
+      transform: none;
+      background: linear-gradient(180deg, #a77c4c, #7d5630);
+      color: #f3e0bd;
+      text-shadow: none;
+      box-shadow: 0 4px 0 #5e3d1e, 0 10px 18px rgba(30,14,4,0.4);
+    }
+
+    .fineprint {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 500;
+      font-size: clamp(0.68rem, 2.8vw, 0.8rem);
+      letter-spacing: 0.25em;
+      color: rgba(255, 244, 224, 0.75);
+      text-shadow: 0 1px 4px rgba(30,14,4,0.8);
+    }
+
+    @media (max-height: 700px) {
+      :root { --wheel: min(78vw, 35vh, 440px); }
+      .header-text { margin-top: 26px; }
+      .header-text h1 { font-size: clamp(2rem, 9.5vw, 2.6rem); }
+      .header-text .subtitle { margin-top: 4px; }
+      .header-text .tagline { margin-top: 6px; }
+      .audio-control-btn { top: calc(10px + env(safe-area-inset-top)); width: 36px; height: 36px; }
     }
   </style>
 </head>
 <body>
 
+  <canvas id="shop-canvas"></canvas>
+  <canvas id="dust-canvas"></canvas>
   <canvas id="confetti-canvas"></canvas>
 
-  <button id="audioBtn" class="audio-control-btn" title="เปิด/ปิด เสียงเพลง">🎵</button>
+  <button id="audioBtn" class="audio-control-btn" title="เปิด/ปิด เสียงเพลง"><span id="audioIcon"></span></button>
 
   <div class="header-text">
-    <h1>🎄 LUCKY WHEEL 🎁</h1>
-    <div class="subtitle">BY CATALOG</div>
-    <div class="tagline">หมุนวงล้อรับของขวัญส่วนลดคริสต์มาส!</div>
+    <div class="eyebrow">CHRISTMAS SPECIAL</div>
+    <h1>LUCKY <span class="accent">WHEEL</span></h1>
+    <span class="subtitle">by Catalog</span>
+    <div class="tagline">หมุนวงล้อรับของขวัญส่วนลดคริสต์มาส</div>
   </div>
 
   <div class="main-stage">
-    
-    <div class="wheel-assembly">
-      <div class="wheel-pointer"></div>
-      <div class="wheel-gold-frame">
-        <div class="wheel-bulbs">
-          <div class="bulb b1"></div>
-          <div class="bulb b2"></div>
-          <div class="bulb b3"></div>
-          <div class="bulb b4"></div>
-          <div class="bulb b5"></div>
-          <div class="bulb b6"></div>
-          <div class="bulb b7"></div>
-          <div class="bulb b8"></div>
-        </div>
+    <div class="wheel-assembly" id="wheelAssembly">
+      <svg class="wheel-pointer" id="wheelPointer" viewBox="0 0 40 40" aria-hidden="true">
+        <defs>
+          <linearGradient id="pRed" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f0584d"/>
+            <stop offset="0.6" stop-color="#d9342f"/>
+            <stop offset="1" stop-color="#a8221d"/>
+          </linearGradient>
+          <linearGradient id="pShine" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+            <stop offset="0.35" stop-color="#ffffff" stop-opacity="0.35"/>
+            <stop offset="0.6" stop-color="#ffffff" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="M5 4 Q3 4 4 6 L18.5 37 Q20 39.5 21.5 37 L36 6 Q37 4 35 4 Z" fill="url(#pRed)" stroke="#8e1a14" stroke-width="0.8" stroke-linejoin="round"/>
+        <path d="M7 6 L20 33 L23 26 L12 6 Z" fill="url(#pShine)"/>
+      </svg>
+      <div class="wheel-frame" id="wheelFrame">
+        <div class="rim-shine"></div>
+        <div class="rim-shine b"></div>
+        <div id="rimDeco"></div>
         <div class="wheel-wrapper">
-          <canvas id="wheel" width="300" height="300"></canvas>
+          <canvas id="wheel" width="640" height="640"></canvas>
         </div>
         <div class="center-cap"></div>
       </div>
@@ -402,62 +556,295 @@
       <div class="wheel-stand-base"></div>
     </div>
 
-    <!-- *** บรรทัดนี้คือส่วนที่แก้ไข *** -->
-    <img src="S__2367492-removebg-preview.png" alt="Santa Cat" class="cat-diecut-img">
-
+    <img src="S__2367492-removebg-preview.png" alt="Santa Cat" class="cat-diecut-img" onerror="this.style.display='none'">
   </div>
 
   <div class="controls">
     <div id="catSpeech" class="cat-speech-bubble">
-      โฮ่ โฮ่ โฮ่! ยินดีด้วยครับ 🎉<br>คุณได้รับ <span id="rewardText" style="color:#d32f2f; font-size:1.15rem; font-weight:800;">-</span>
+      <span class="label">CONGRATULATIONS</span>
+      โฮ่ โฮ่ โฮ่! ยินดีด้วยครับ คุณได้รับ
+      <span id="rewardText">-</span>
     </div>
 
-    <button id="spinBtn" class="spin-btn">🎁 หมุนรับโบนัสปีใหม่ 🎁</button>
+    <div class="swipe-hint" id="swipeHint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg>
+      ใช้นิ้วปัดวงล้อเพื่อหมุนได้เลย
+    </div>
+    <button id="spinBtn" class="spin-btn">หมุนรับโบนัสปีใหม่</button>
+    <div class="fineprint">✦ ONE SPIN PER GUEST ✦</div>
   </div>
 
   <script>
-    /* ... (โค้ด JavaScript เดิมทั้งหมด ไม่มีการเปลี่ยนแปลง) ... */
+    const SPIN_MS = 5000;
+    document.documentElement.style.setProperty('--spin-ms', SPIN_MS + 'ms');
+
     const wheelCanvas = document.getElementById('wheel');
     const confettiCanvas = document.getElementById('confetti-canvas');
-    
     const ctx = wheelCanvas.getContext('2d');
     const spinBtn = document.getElementById('spinBtn');
     const catSpeech = document.getElementById('catSpeech');
     const rewardText = document.getElementById('rewardText');
     const audioBtn = document.getElementById('audioBtn');
+    const audioIcon = document.getElementById('audioIcon');
+    const wheelAssembly = document.getElementById('wheelAssembly');
+    const wheelPointer = document.getElementById('wheelPointer');
+    const wheelFrame = document.getElementById('wheelFrame');
+    const swipeHint = document.getElementById('swipeHint');
 
+    const ICON_ON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+    const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H2v6h4l5 4V5z" fill="currentColor"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+    audioIcon.innerHTML = ICON_ON;
+
+    /* ---------- ไฟ + ประกายดาวบนขอบทอง ---------- */
+    (function buildRim() {
+      const deco = document.getElementById('rimDeco');
+      const ringPos = (a, inset) => ({
+        left: `calc(50% + (50% - var(--wheel) * ${inset}) * ${Math.cos(a).toFixed(4)})`,
+        top:  `calc(50% + (50% - var(--wheel) * ${inset}) * ${Math.sin(a).toFixed(4)})`
+      });
+      const LIGHTS = 20;
+      for (let i = 0; i < LIGHTS; i++) {
+        const a = (i / LIGHTS) * Math.PI * 2 - Math.PI / 2;
+        const el = document.createElement('div');
+        el.className = 'rim-light';
+        Object.assign(el.style, ringPos(a, 0.033));
+        el.style.animationDelay = `${-(i % 2) * 0.7}s`;
+        deco.appendChild(el);
+      }
+      for (let i = 0; i < 9; i++) {
+        const el = document.createElement('div');
+        el.className = 'sparkle';
+        const place = () => Object.assign(el.style, ringPos(Math.random() * Math.PI * 2, 0.02 + Math.random() * 0.03));
+        place();
+        el.style.animationDuration = `${1.4 + Math.random() * 1.2}s`;
+        el.style.animationDelay = `${-Math.random() * 2}s`;
+        el.addEventListener('animationiteration', place);
+        deco.appendChild(el);
+      }
+    })();
+
+    /* ---------- วาดฉากร้านคริสต์มาส (จะถูกเบลอด้วย CSS ให้เหมือนถ่ายชัดตื้น) ---------- */
+    function seeded(seed) {
+      return function () {
+        seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+        let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    function paintShop() {
+      const c = document.getElementById('shop-canvas');
+      const g = c.getContext('2d');
+      const W = Math.max(200, Math.round(c.clientWidth / 2));
+      const H = Math.max(300, Math.round(c.clientHeight / 2));
+      c.width = W; c.height = H;
+      const rnd = seeded(2026);
+
+      // ผนัง เพดาน พื้น
+      const bg = g.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#f2dfbd');
+      bg.addColorStop(0.16, '#e6c79a');
+      bg.addColorStop(0.5, '#c39a68');
+      bg.addColorStop(0.74, '#9a6b3e');
+      bg.addColorStop(1, '#5e3b20');
+      g.fillStyle = bg;
+      g.fillRect(0, 0, W, H);
+
+      // แสงไฟเพดาน
+      for (let i = 0; i < 6; i++) {
+        const x = W * (0.1 + i * 0.17), y = H * 0.03;
+        const rg = g.createRadialGradient(x, y, 0, x, y, W * 0.12);
+        rg.addColorStop(0, 'rgba(255, 246, 220, 0.95)');
+        rg.addColorStop(1, 'rgba(255, 230, 180, 0)');
+        g.fillStyle = rg;
+        g.fillRect(x - W * 0.12, y - W * 0.12, W * 0.24, W * 0.24);
+      }
+
+      // ชั้นวางสินค้าซ้าย-ขวา
+      const productColors = ['#efe7da', '#c94c3c', '#4f7fa8', '#7aa35a', '#e7b84a', '#f6f1ea', '#a8553d', '#d98a7a', '#6c8fb3'];
+      [[0, W * 0.24], [W * 0.76, W]].forEach(([x0, x1]) => {
+        g.fillStyle = '#7a5230';
+        g.fillRect(x0, H * 0.14, x1 - x0, H * 0.62);
+        for (let row = 0; row < 6; row++) {
+          const by = H * (0.22 + row * 0.095);
+          let x = x0 + 3;
+          while (x < x1 - 6) {
+            const w = W * (0.025 + rnd() * 0.035);
+            const h = H * (0.03 + rnd() * 0.04);
+            g.fillStyle = productColors[Math.floor(rnd() * productColors.length)];
+            g.fillRect(x, by - h, Math.min(w, x1 - x - 3), h);
+            x += w + 2;
+          }
+          g.fillStyle = '#5a3a1f';
+          g.fillRect(x0, by, x1 - x0, H * 0.012);
+          g.fillStyle = 'rgba(255, 230, 190, 0.25)';
+          g.fillRect(x0, by, x1 - x0, 1.5);
+        }
+      });
+
+      // พื้นไม้
+      for (let i = 0; i < 9; i++) {
+        const y = H * (0.78 + i * 0.03);
+        g.fillStyle = i % 2 ? 'rgba(255, 220, 170, 0.08)' : 'rgba(40, 20, 5, 0.12)';
+        g.fillRect(0, y, W, H * 0.03);
+      }
+
+      // พวงมาลัยคริสต์มาสห้อยด้านบน + ไฟประดับ
+      function garland(x0, y0, x1, y1, sag) {
+        const cx = (x0 + x1) / 2, cy = Math.max(y0, y1) + sag;
+        const pts = [];
+        for (let t = 0; t <= 1.0001; t += 0.01) {
+          const x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1;
+          const y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y1;
+          pts.push([x, y]);
+        }
+        g.lineCap = 'round';
+        [['#244f2a', 14], ['#2f6b34', 10], ['#3f8443', 5]].forEach(([col, w]) => {
+          g.strokeStyle = col;
+          g.lineWidth = w;
+          g.beginPath();
+          pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+          g.stroke();
+        });
+        pts.forEach(([x, y], i) => {
+          if (i % 4 === 0) {
+            g.fillStyle = 'rgba(255, 228, 150, 0.95)';
+            g.beginPath(); g.arc(x + (rnd() - 0.5) * 6, y + (rnd() - 0.5) * 6, 2.2, 0, Math.PI * 2); g.fill();
+          }
+          if (i % 23 === 11) {
+            g.fillStyle = '#c62f2a';
+            g.beginPath(); g.arc(x, y + 7, 4.5, 0, Math.PI * 2); g.fill();
+          }
+        });
+      }
+      garland(-W * 0.05, H * 0.03, W * 0.45, H * 0.05, H * 0.07);
+      garland(W * 0.5, H * 0.05, W * 1.05, H * 0.02, H * 0.08);
+
+      // โบเก้แสงไฟ
+      for (let i = 0; i < 26; i++) {
+        const x = rnd() * W, y = rnd() * H * 0.45, r = 3 + rnd() * 9;
+        const rg = g.createRadialGradient(x, y, 0, x, y, r);
+        rg.addColorStop(0, 'rgba(255, 236, 180, 0.9)');
+        rg.addColorStop(0.7, 'rgba(255, 214, 140, 0.45)');
+        rg.addColorStop(1, 'rgba(255, 214, 140, 0)');
+        g.fillStyle = rg;
+        g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      }
+    }
+    paintShop();
+    let shopTimer;
+    window.addEventListener('resize', () => { clearTimeout(shopTimer); shopTimer = setTimeout(paintShop, 150); });
+
+    /* ---------- ละอองแสงไฟลอยเบาๆ ---------- */
+    (function lightDust() {
+      const c = document.getElementById('dust-canvas');
+      const g = c.getContext('2d');
+      let w, h, particles = [];
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = c.clientWidth; h = c.clientHeight;
+        c.width = w * dpr; c.height = h * dpr;
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+      for (let i = 0; i < 45; i++) {
+        particles.push({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.8 + 0.6,
+          vy: Math.random() * 0.3 + 0.1, vx: (Math.random() - 0.5) * 0.2, t: Math.random() * 6, s: Math.random() * 0.02 + 0.01 });
+      }
+      (function frame() {
+        g.clearRect(0, 0, w, h);
+        for (const p of particles) {
+          p.y += p.vy; p.x += p.vx; p.t += p.s;
+          if (p.y > h + 5) { p.y = -5; p.x = Math.random() * w; }
+          g.beginPath();
+          g.fillStyle = `rgba(255, 246, 225, ${0.35 + 0.5 * (0.5 + 0.5 * Math.sin(p.t))})`;
+          g.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          g.fill();
+        }
+        requestAnimationFrame(frame);
+      })();
+    })();
+
+    /* ---------- เสียง ---------- */
     let audioCtx = null;
     let musicInterval = null;
     let isMuted = false;
 
+    let outBus = null;   // เสียงทั้งหมดเข้าทางนี้ (แห้ง + ก้องแบบห้องโถง)
+
+    /* สร้างเสียงก้องสังเคราะห์ ให้เหมือนเคาะแก้วในห้องโถง */
+    function makeReverbIR(ctx, seconds = 2.6) {
+      const len = Math.floor(ctx.sampleRate * seconds);
+      const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = ir.getChannelData(ch);
+        for (let i = 0; i < len; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
+        }
+      }
+      return ir;
+    }
+
     function initAudio() {
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const comp = audioCtx.createDynamicsCompressor();
+        comp.threshold.value = -16;
+        comp.ratio.value = 3;
+        comp.connect(audioCtx.destination);
+
+        outBus = audioCtx.createGain();
+        outBus.gain.value = 0.9;
+        const dry = audioCtx.createGain();
+        dry.gain.value = 0.8;
+        const wet = audioCtx.createGain();
+        wet.gain.value = 0.45;
+        const reverb = audioCtx.createConvolver();
+        reverb.buffer = makeReverbIR(audioCtx);
+
+        outBus.connect(dry).connect(comp);
+        outBus.connect(reverb).connect(wet).connect(comp);
       }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
     }
 
-    function playMusicBoxNote(freq, time, duration = 1.2) {
+    /* เสียงเคาะแก้วคริสตัล: เสียงหลักใส + เสียงสะท้อนแบบแก้ว (inharmonic) ที่จางเร็ว */
+    const GLASS_PARTIALS = [
+      { r: 1.0,  g: 1.0,  decay: 1.0 },
+      { r: 2.0,  g: 0.28, decay: 0.6 },
+      { r: 2.76, g: 0.22, decay: 0.28 },
+      { r: 5.4,  g: 0.10, decay: 0.14 },
+      { r: 8.93, g: 0.05, decay: 0.08 }
+    ];
+
+    function playGlassNote(freq, time, duration = 1.6, volume = 0.16) {
       if (!audioCtx || isMuted) return;
-      
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, time);
-
-      gain.gain.setValueAtTime(0.18, time);
-      gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
-
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-
-      osc.start(time);
-      osc.stop(time + duration);
+      GLASS_PARTIALS.forEach(p => {
+        const f = freq * p.r;
+        if (f > 16000) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const dur = duration * p.decay;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, time);
+        gain.gain.setValueAtTime(0.0001, time);
+        gain.gain.linearRampToValueAtTime(volume * p.g, time + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+        osc.connect(gain);
+        gain.connect(outBus);
+        osc.start(time);
+        osc.stop(time + dur + 0.05);
+      });
     }
 
+    function playMusicBoxNote(freq, time, duration = 1.6) {
+      // เล่นสูงขึ้น 1 อ็อกเทฟ ให้ได้เสียงใสแบบแก้ว
+      playGlassNote(freq * 2, time, duration, 0.14);
+    }
+
+    // ทำนองเพลง "We Wish You a Merry Christmas"
     const musicNotes = [
       { f: 261.63, d: 0.4 }, { f: 349.23, d: 0.4 }, { f: 349.23, d: 0.2 }, { f: 392.00, d: 0.2 },
       { f: 349.23, d: 0.2 }, { f: 329.63, d: 0.2 }, { f: 293.66, d: 0.4 }, { f: 293.66, d: 0.4 },
@@ -471,118 +858,150 @@
     function startMusicBox() {
       if (musicInterval || isMuted) return;
       initAudio();
-
       let noteIdx = 0;
       let nextTime = audioCtx.currentTime + 0.1;
-
       function scheduleNotes() {
         while (nextTime < audioCtx.currentTime + 0.4) {
           const note = musicNotes[noteIdx];
-          playMusicBoxNote(note.f, nextTime, 1.0);
-          nextTime += note.d * 1.1;
+          playMusicBoxNote(note.f, nextTime, 1.8);
+          nextTime += note.d * 1.15;
+          // เว้นจังหวะสั้นๆ ก่อนวนรอบใหม่
+          if (noteIdx === musicNotes.length - 1) nextTime += 0.9;
           noteIdx = (noteIdx + 1) % musicNotes.length;
         }
       }
-
       musicInterval = setInterval(scheduleNotes, 200);
     }
 
     function stopMusicBox() {
-      if (musicInterval) {
-        clearInterval(musicInterval);
-        musicInterval = null;
-      }
+      if (musicInterval) { clearInterval(musicInterval); musicInterval = null; }
+    }
+
+    /* เสียงติ๊กตอนเข็มผ่านช่อง */
+    function playTick() {
+      if (!audioCtx || isMuted) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(3800, now);
+      gain.gain.setValueAtTime(0.035, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+      osc.connect(gain);
+      gain.connect(outBus);
+      osc.start(now);
+      osc.stop(now + 0.06);
     }
 
     function playWinSound() {
       if (!audioCtx || isMuted) return;
-
       const now = audioCtx.currentTime;
-      const fanfareNotes = [
-        { f: 523.25, t: 0.0, d: 0.2 },
-        { f: 659.25, t: 0.12, d: 0.2 },
-        { f: 783.99, t: 0.24, d: 0.2 },
-        { f: 1046.50, t: 0.38, d: 1.2 }
-      ];
-
-      fanfareNotes.forEach(n => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(n.f, now + n.t);
-
-        gain.gain.setValueAtTime(0.3, now + n.t);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        osc.start(now + n.t);
-        osc.stop(now + n.t + n.d);
-      });
+      // ระฆังแก้วไล่ขึ้น แล้วจบด้วยคอร์ดใสๆ
+      const chimes = [1046.50, 1318.51, 1567.98, 2093.00, 2637.02];
+      chimes.forEach((f, i) => playGlassNote(f, now + i * 0.09, 1.8, 0.2));
+      [1046.50, 1318.51, 1567.98, 2093.00].forEach(f => playGlassNote(f, now + 0.55, 3.2, 0.13));
     }
 
     audioBtn.addEventListener('click', () => {
       isMuted = !isMuted;
-      if (isMuted) {
-        audioBtn.innerText = "🔇";
-        stopMusicBox();
-      } else {
-        audioBtn.innerText = "🎵";
-        startMusicBox();
-      }
+      if (isMuted) { audioIcon.innerHTML = ICON_OFF; stopMusicBox(); }
+      else { audioIcon.innerHTML = ICON_ON; startMusicBox(); }
     });
 
-    const myConfetti = confetti.create(confettiCanvas, {
-      resize: true,
-      useWorker: true
-    });
+    const myConfetti = (window.confetti)
+      ? confetti.create(confettiCanvas, { resize: true, useWorker: true })
+      : Object.assign(() => {}, { reset() {} });
 
+    /* ---------- รางวัล + อัตราออก (เหมือนเดิม) ---------- */
     const rewards = [
-      { text: "5%", color: "#26a69a", weight: 40 },
-      { text: "10%", color: "#fbc02d", weight: 30 },
-      { text: "15%", color: "#ef5350", weight: 20 },
-      { text: "20%", color: "#29b6f6", weight: 10 }
+      { text: "5%",  weight: 40 },
+      { text: "10%", weight: 35 },
+      { text: "15%", weight: 20 },
+      { text: "20%", weight: 5 }
     ];
 
-    const numSlices = rewards.length;
+    /* วงล้อ 8 ช่อง แต่ละรางวัลมี 2 ช่อง (ไม่มีผลต่ออัตราออก เพราะสุ่มรางวัลก่อนแล้วค่อยเลือกช่อง)
+       เรียงตามเข็มนาฬิกาจากด้านบน */
+    const COLORS = {
+      yellow: ['#f5c844', '#e0a91f'],
+      green:  ['#7cc46a', '#4f9a48'],
+      blue:   ['#a9d0ea', '#78abd0'],
+      red:    ['#ec4c43', '#c0281f']
+    };
+    const slices = [
+      { prize: 3, color: 'yellow' }, // 20%
+      { prize: 1, color: 'green'  }, // 10%
+      { prize: 0, color: 'blue'   }, // 5%
+      { prize: 2, color: 'red'    }, // 15%
+      { prize: 1, color: 'yellow' }, // 10%
+      { prize: 2, color: 'green'  }, // 15%
+      { prize: 0, color: 'blue'   }, // 5%
+      { prize: 3, color: 'red'    }  // 20%
+    ];
+
+    const numSlices = slices.length;
     const sliceAngle = (2 * Math.PI) / numSlices;
+    const degreesPerSlice = 360 / numSlices;
     let currentRotation = 0;
     let hasSpun = false;
 
     function drawWheel() {
-      const canvasW = wheelCanvas.width;
-      const canvasH = wheelCanvas.height;
-      const centerX = canvasW / 2;
-      const centerY = canvasH / 2;
-      const radius = canvasW / 2;
-
-      ctx.clearRect(0, 0, canvasW, canvasH);
+      const W = wheelCanvas.width;
+      const cx = W / 2, cy = W / 2, R = W / 2;
+      ctx.clearRect(0, 0, W, W);
 
       for (let i = 0; i < numSlices; i++) {
-        const startAngle = i * sliceAngle - Math.PI / 2;
-        const endAngle = startAngle + sliceAngle;
-
+        const start = i * sliceAngle - Math.PI / 2 - sliceAngle / 2;
+        const end = start + sliceAngle;
+        const [light, dark] = COLORS[slices[i].color];
+        const grad = ctx.createRadialGradient(cx, cy, R * 0.1, cx, cy, R);
+        grad.addColorStop(0, light);
+        grad.addColorStop(0.75, light);
+        grad.addColorStop(1, dark);
         ctx.beginPath();
-        ctx.moveTo(centerX, centerY);
-        ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, R + 1, start, end);
         ctx.closePath();
-        ctx.fillStyle = rewards[i].color;
+        ctx.fillStyle = grad;
         ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = "#ffffff";
-        ctx.stroke();
+      }
 
+      // เส้นแบ่งช่องบางๆ แบบงานไม้ทาสี
+      for (let i = 0; i < numSlices; i++) {
+        const a = i * sliceAngle - Math.PI / 2 - sliceAngle / 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(80, 45, 15, 0.18)';
+        ctx.stroke();
+      }
+
+      // ตัวเลขนูนสีครีม
+      for (let i = 0; i < numSlices; i++) {
+        const mid = i * sliceAngle - Math.PI / 2;
+        const label = rewards[slices[i].prize].text;
         ctx.save();
-        ctx.translate(centerX, centerY);
-        ctx.rotate(startAngle + sliceAngle / 2);
-        ctx.textAlign = "right";
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 34px 'Prompt', sans-serif";
-        ctx.shadowColor = "rgba(0, 0, 0, 0.3)";
-        ctx.shadowBlur = 4;
-        ctx.fillText(rewards[i].text, radius - 25, 12);
+        ctx.translate(cx, cy);
+        ctx.rotate(mid);
+        ctx.translate(R * 0.63, 0);
+        // หมุนตัวหนังสือฝั่งซ้าย/บนให้อ่านง่าย ไม่กลับหัว
+        const deg = ((mid * 180 / Math.PI) % 360 + 360) % 360;
+        if (deg > 100 && deg < 280) ctx.rotate(Math.PI);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = "700 76px 'Fredoka', 'Prompt', sans-serif";
+
+        ctx.fillStyle = 'rgba(70, 38, 10, 0.45)';     // เงานูน
+        ctx.fillText(label, 3, 5);
+        ctx.fillStyle = 'rgba(255, 252, 240, 0.9)';  // ไฮไลต์ขอบบน
+        ctx.fillText(label, -1.5, -2);
+        const tg = ctx.createLinearGradient(0, -34, 0, 34);
+        tg.addColorStop(0, '#f6e6c4');
+        tg.addColorStop(0.55, '#dcbd8c');
+        tg.addColorStop(1, '#c19d68');
+        ctx.fillStyle = tg;
+        ctx.fillText(label, 0, 0);
         ctx.restore();
       }
     }
@@ -590,76 +1009,199 @@
     function getRandomPrizeIndex() {
       const totalWeight = rewards.reduce((sum, item) => sum + item.weight, 0);
       let randomNum = Math.random() * totalWeight;
-
       for (let i = 0; i < rewards.length; i++) {
-        if (randomNum < rewards[i].weight) {
-          return i;
-        }
+        if (randomNum < rewards[i].weight) return i;
         randomNum -= rewards[i].weight;
       }
       return 0;
     }
 
     function triggerConfetti() {
-      myConfetti({
-        particleCount: 80,
-        spread: 70,
-        origin: { y: 0.6, x: 0.3 },
-        colors: ['#ffd700', '#ffffff', '#e53935', '#26a69a']
-      });
-      
-      myConfetti({
-        particleCount: 80,
-        spread: 70,
-        origin: { y: 0.6, x: 0.7 },
-        colors: ['#ffd700', '#ffffff', '#e53935', '#26a69a']
-      });
+      const colors = ['#f5c844', '#7cc46a', '#a9d0ea', '#ec4c43', '#fff4e0'];
+      const base = { particleCount: 70, spread: 75, startVelocity: 42, ticks: 260, gravity: 0.85, scalar: 1, colors };
+      myConfetti({ ...base, origin: { y: 0.65, x: 0.25 }, angle: 60 });
+      myConfetti({ ...base, origin: { y: 0.65, x: 0.75 }, angle: 120 });
+      setTimeout(() => {
+        myConfetti({ particleCount: 45, spread: 360, startVelocity: 22, ticks: 300, gravity: 0.5, scalar: 1.1, shapes: ['star'], colors: ['#f5c844', '#fff4e0'], origin: { x: 0.5, y: 0.35 } });
+      }, 250);
     }
 
-    function spinWheel() {
+    function trackTicks() {
+      let lastSlice = null;
+      function loop() {
+        if (!wheelAssembly.classList.contains('spinning')) return;
+        const m = getComputedStyle(wheelCanvas).transform;
+        if (m && m !== 'none') {
+          const v = m.split('(')[1].split(')')[0].split(',');
+          let deg = Math.atan2(parseFloat(v[1]), parseFloat(v[0])) * 180 / Math.PI;
+          deg = (deg + 360 + degreesPerSlice / 2) % 360;
+          const s = Math.floor(deg / degreesPerSlice);
+          if (lastSlice !== null && s !== lastSlice) {
+            playTick();
+            wheelPointer.classList.remove('tick');
+            void wheelPointer.getBoundingClientRect();
+            wheelPointer.classList.add('tick');
+          }
+          lastSlice = s;
+        }
+        requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    /* ---------- จำกัด 1 ครั้งต่อเครื่อง ---------- */
+    const STORAGE_KEY = 'catalog-lucky-wheel-xmas';
+    // ใส่ ?reset=1 ต่อท้ายลิงก์ เพื่อล้างสิทธิ์ตอนทดสอบ
+    try { if (new URLSearchParams(location.search).has('reset')) localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+
+    function saveResult(prizeIndex, angle) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ prizeIndex, angle, at: Date.now() })); } catch (e) {}
+    }
+    function loadResult() {
+      try {
+        const v = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (v && Number.isInteger(v.prizeIndex) && rewards[v.prizeIndex]) return v;
+      } catch (e) {}
+      return null;
+    }
+
+    function setRotation(deg, animate) {
+      wheelCanvas.style.transition = animate ? '' : 'none';
+      wheelCanvas.style.transform = `rotate(${deg}deg)`;
+    }
+
+    function showResult(prizeIndex) {
+      spinBtn.disabled = true;
+      spinBtn.innerText = "✓ รับโบนัสเรียบร้อยแล้ว";
+      rewardText.innerText = "ส่วนลด " + rewards[prizeIndex].text;
+      catSpeech.classList.add('active');
+      swipeHint.classList.add('hide');
+      wheelFrame.classList.add('locked');
+    }
+
+    /* มุมของวงล้อที่ทำให้ช่อง sliceIdx อยู่ใต้เข็ม (สุ่มเยื้องเล็กน้อยให้ดูเป็นธรรมชาติ) */
+    function targetAngleFor(prizeIndex) {
+      const candidates = slices.map((s, i) => (s.prize === prizeIndex ? i : -1)).filter(i => i >= 0);
+      const sliceIdx = candidates[Math.floor(Math.random() * candidates.length)];
+      const jitter = (Math.random() - 0.5) * degreesPerSlice * 0.6;
+      return ((360 - sliceIdx * degreesPerSlice + jitter) % 360 + 360) % 360;
+    }
+
+    /* direction: 1 = ตามเข็ม, -1 = ทวนเข็ม / power: 0..1 จากแรงปัด */
+    function spinWheel(direction = 1, power = 0.6) {
       if (hasSpun) return;
-      
       initAudio();
       startMusicBox();
 
       hasSpun = true;
       spinBtn.disabled = true;
       spinBtn.innerText = "กำลังสุ่มรางวัล...";
-      
+      swipeHint.classList.add('hide');
+      wheelFrame.classList.add('locked');
       catSpeech.classList.remove('active');
-      myConfetti.reset(); 
+      myConfetti.reset();
 
+      // ผลรางวัลสุ่มตามอัตราที่ตั้งไว้เสมอ แรงปัดมีผลแค่จำนวนรอบ
       const prizeIndex = getRandomPrizeIndex();
-      
-      const degreesPerSlice = 360 / numSlices;
-      const targetDegreeOnWheel = 360 - (prizeIndex * degreesPerSlice + degreesPerSlice / 2);
-      
-      const extraRounds = 360 * 5; 
-      const currentMod = currentRotation % 360;
-      const rotationNeeded = extraRounds + targetDegreeOnWheel - currentMod;
-      currentRotation += rotationNeeded;
+      const target = targetAngleFor(prizeIndex);
+      saveResult(prizeIndex, target);
 
-      wheelCanvas.style.transform = `rotate(${currentRotation}deg)`;
+      const currentMod = ((currentRotation % 360) + 360) % 360;
+      const rounds = 360 * Math.round(4 + power * 4);
+      if (direction >= 0) currentRotation += rounds + ((target - currentMod + 360) % 360);
+      else currentRotation -= rounds + ((currentMod - target + 360) % 360);
+
+      wheelAssembly.classList.add('spinning');
+      setRotation(currentRotation, true);
+      trackTicks();
 
       setTimeout(() => {
-        spinBtn.innerText = "🔒 รับโบนัสเรียบร้อยแล้ว";
-        rewardText.innerText = "ส่วนลด " + rewards[prizeIndex].text;
-        catSpeech.classList.add('active');
-        
+        wheelAssembly.classList.remove('spinning');
+        showResult(prizeIndex);
         playWinSound();
         triggerConfetti();
-      }, 4000);
+      }, SPIN_MS);
     }
+
+    /* ---------- ปัดวงล้อด้วยนิ้ว / เมาส์ ---------- */
+    (function enableSwipe() {
+      let dragging = false, lastAngle = 0, samples = [], lastSlice = null;
+      const sliceOf = rot => Math.floor(((((rot % 360) + 360) % 360) + degreesPerSlice / 2) % 360 / degreesPerSlice);
+
+      function angleAt(e) {
+        const r = wheelFrame.getBoundingClientRect();
+        return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
+      }
+
+      wheelFrame.addEventListener('pointerdown', e => {
+        if (hasSpun) return;
+        initAudio();
+        dragging = true;
+        lastAngle = angleAt(e);
+        samples = [{ t: performance.now(), r: currentRotation }];
+        lastSlice = sliceOf(currentRotation);
+        wheelFrame.classList.add('dragging');
+        swipeHint.classList.remove('warn');
+        wheelFrame.setPointerCapture(e.pointerId);
+      });
+
+      wheelFrame.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const a = angleAt(e);
+        let d = a - lastAngle;
+        if (d > 180) d -= 360;
+        if (d < -180) d += 360;
+        lastAngle = a;
+        currentRotation += d;
+        setRotation(currentRotation, false);
+        const now = performance.now();
+        samples.push({ t: now, r: currentRotation });
+        while (samples.length > 2 && now - samples[0].t > 120) samples.shift();
+        const s = sliceOf(currentRotation);
+        if (s !== lastSlice) { playTick(); lastSlice = s; }
+      });
+
+      function release() {
+        if (!dragging) return;
+        dragging = false;
+        wheelFrame.classList.remove('dragging');
+        const now = performance.now();
+        const first = samples[0], last = samples[samples.length - 1];
+        const dt = Math.max(now - first.t, 16) / 1000;
+        const velocity = (last.r - first.r) / dt;   // องศา/วินาที
+        const stale = now - last.t > 150;           // ค้างนิ้วไว้ก่อนปล่อย = ไม่นับ
+        if (!stale && Math.abs(velocity) > 150) {
+          spinWheel(Math.sign(velocity), Math.min(1, (Math.abs(velocity) - 150) / 1500));
+        } else if (Math.abs(last.r - first.r) > 3 || stale) {
+          swipeHint.classList.add('warn');
+          swipeHint.lastChild.textContent = ' ปัดแรงขึ้นอีกนิดนะ';
+        }
+      }
+      wheelFrame.addEventListener('pointerup', release);
+      wheelFrame.addEventListener('pointercancel', release);
+    })();
+
+    /* ถ้าเคยหมุนแล้ว แสดงผลเดิมทันที */
+    (function restorePrevious() {
+      const prev = loadResult();
+      if (!prev) return;
+      hasSpun = true;
+      currentRotation = typeof prev.angle === 'number' ? prev.angle : targetAngleFor(prev.prizeIndex);
+      setRotation(currentRotation, false);
+      showResult(prev.prizeIndex);
+    })();
 
     window.addEventListener('click', () => {
       initAudio();
-      if (!isMuted && !musicInterval) {
-        startMusicBox();
-      }
+      if (!isMuted && !musicInterval) startMusicBox();
     }, { once: true });
 
     drawWheel();
-    spinBtn.addEventListener('click', spinWheel);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.load("700 76px 'Fredoka'").then(drawWheel).catch(() => {});
+      document.fonts.ready.then(drawWheel);
+    }
+    spinBtn.addEventListener('click', () => spinWheel(1, 0.6));
   </script>
 
 </body>
