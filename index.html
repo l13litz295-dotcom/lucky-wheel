@@ -55,6 +55,7 @@
       width: 108%;
       height: 108%;
       filter: blur(7px) saturate(1.05);
+      transform: translateZ(0);
       z-index: 0;
       pointer-events: none;
     }
@@ -234,17 +235,24 @@
         0 0 28px rgba(255, 205, 90, 0.55),
         0 0 60px rgba(255, 190, 60, 0.25),
         0 16px 28px rgba(30, 14, 4, 0.5);
-      animation: rimGlow 2.4s ease-in-out infinite;
       z-index: 20;
       touch-action: none;
       cursor: grab;
       user-select: none;
       -webkit-user-select: none;
     }
-    @keyframes rimGlow {
-      0%, 100% { filter: brightness(1); }
-      50% { filter: brightness(1.12); }
+    /* แสงเรืองรอบวง: เปลี่ยนแค่ opacity (ลื่น ไม่กินเครื่อง) */
+    .rim-glow {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      box-shadow: 0 0 34px 6px rgba(255, 210, 100, 0.55);
+      animation: rimGlow 2.4s ease-in-out infinite;
+      pointer-events: none;
+      z-index: -1;
+      will-change: opacity;
     }
+    @keyframes rimGlow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
 
     /* แสงวาบวิ่งรอบขอบทอง */
     .rim-shine {
@@ -254,12 +262,13 @@
       background: conic-gradient(from 0deg, transparent 0deg, transparent 300deg, rgba(255,255,255,0.0) 312deg, rgba(255,255,255,0.95) 330deg, rgba(255,255,255,0) 348deg, transparent 360deg);
       -webkit-mask: radial-gradient(circle, transparent calc(50% - var(--wheel) * 0.068), #000 calc(50% - var(--wheel) * 0.064));
       mask: radial-gradient(circle, transparent calc(50% - var(--wheel) * 0.068), #000 calc(50% - var(--wheel) * 0.064));
-      mix-blend-mode: soft-light;
+      opacity: 0.55;
       animation: rimSweep 3.2s linear infinite;
+      will-change: transform;
       pointer-events: none;
       z-index: 23;
     }
-    .rim-shine.b { animation-duration: 5.5s; animation-direction: reverse; opacity: 0.7; mix-blend-mode: screen; }
+
     @keyframes rimSweep { to { transform: rotate(360deg); } }
 
     /* ไฟจุดเล็กๆ บนขอบ */
@@ -270,15 +279,16 @@
       border-radius: 50%;
       transform: translate(-50%, -50%);
       background: radial-gradient(circle at 35% 35%, #fff, #fff3c4 45%, #e0a930 100%);
-      box-shadow: 0 0 0 1px rgba(110, 72, 10, 0.5);
+      box-shadow: 0 0 0 1px rgba(110, 72, 10, 0.5), 0 0 6px #fff, 0 0 10px #ffd76a;
       animation: lightChase 1.4s linear infinite;
+      will-change: opacity;
       z-index: 24;
       pointer-events: none;
     }
     .spinning .rim-light { animation-duration: 0.45s; }
     @keyframes lightChase {
-      0%, 100% { opacity: 1; box-shadow: 0 0 0 1px rgba(110,72,10,0.5), 0 0 6px #fff, 0 0 12px #ffd76a; }
-      50% { opacity: 0.4; box-shadow: 0 0 0 1px rgba(110,72,10,0.5); }
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
     }
 
     /* ประกายดาววิบวับรอบขอบ */
@@ -289,8 +299,8 @@
       transform: translate(-50%, -50%) scale(0);
       background: radial-gradient(circle, #ffffff 0%, #fff6d0 30%, rgba(255, 220, 120, 0) 70%);
       clip-path: polygon(50% 0%, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0% 50%, 42% 42%);
-      filter: drop-shadow(0 0 4px #fff3c4);
       animation: twinkle 1.8s ease-in-out infinite;
+      will-change: transform, opacity;
       z-index: 26;
       pointer-events: none;
     }
@@ -336,6 +346,7 @@
       width: 100%;
       height: 100%;
       border-radius: 50%;
+      will-change: transform;
       transition: transform var(--spin-ms, 5000ms) cubic-bezier(0.12, 0.8, 0.1, 1);
     }
 
@@ -544,8 +555,8 @@
         <path d="M7 6 L20 33 L23 26 L12 6 Z" fill="url(#pShine)"/>
       </svg>
       <div class="wheel-frame" id="wheelFrame">
+        <div class="rim-glow"></div>
         <div class="rim-shine"></div>
-        <div class="rim-shine b"></div>
         <div id="rimDeco"></div>
         <div class="wheel-wrapper">
           <canvas id="wheel" width="640" height="640"></canvas>
@@ -611,7 +622,7 @@
         el.style.animationDelay = `${-(i % 2) * 0.7}s`;
         deco.appendChild(el);
       }
-      for (let i = 0; i < 9; i++) {
+      for (let i = 0; i < 6; i++) {
         const el = document.createElement('div');
         el.className = 'sparkle';
         const place = () => Object.assign(el.style, ringPos(Math.random() * Math.PI * 2, 0.02 + Math.random() * 0.03));
@@ -749,11 +760,13 @@
       }
       resize();
       window.addEventListener('resize', resize);
-      for (let i = 0; i < 45; i++) {
+      for (let i = 0; i < 30; i++) {
         particles.push({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.8 + 0.6,
           vy: Math.random() * 0.3 + 0.1, vx: (Math.random() - 0.5) * 0.2, t: Math.random() * 6, s: Math.random() * 0.02 + 0.01 });
       }
       (function frame() {
+        requestAnimationFrame(frame);
+        if (document.hidden) return;
         g.clearRect(0, 0, w, h);
         for (const p of particles) {
           p.y += p.vy; p.x += p.vx; p.t += p.s;
@@ -763,7 +776,6 @@
           g.arc(p.x, p.y, p.r, 0, Math.PI * 2);
           g.fill();
         }
-        requestAnimationFrame(frame);
       })();
     })();
 
@@ -807,8 +819,36 @@
         outBus.connect(dry).connect(comp);
         outBus.connect(reverb).connect(wet).connect(comp);
       }
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     }
+
+    /* iPhone: ถ้าไม่ทำแบบนี้ เสียงจะไม่ออกเมื่อเปิดโหมดเงียบ (สวิตช์ข้างเครื่อง)
+       และต้องปลดล็อกเสียงจากการแตะจริงของผู้ใช้เท่านั้น */
+    const silentAudio = new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');
+    silentAudio.loop = true;
+    silentAudio.setAttribute('playsinline', '');
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+
+    let audioUnlocked = false;
+    function unlockAudio() {
+      if (isMuted) return;
+      initAudio();
+      silentAudio.play().catch(() => {});
+      startMusicBox();
+      if (audioCtx && audioCtx.state === 'running') {
+        audioUnlocked = true;
+        ['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => document.removeEventListener(ev, unlockAudio, true));
+      }
+    }
+    // แตะตรงไหนของหน้าก็ได้ครั้งแรก เพลงจะเริ่มเล่น
+    ['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, true));
+
+    // สลับไปแอปอื่น = หยุดเพลง, กลับมา = เล่นต่อ
+    document.addEventListener('visibilitychange', () => {
+      if (!audioCtx) return;
+      if (document.hidden) { stopMusicBox(); audioCtx.suspend().catch(() => {}); silentAudio.pause(); }
+      else if (!isMuted && audioUnlocked) { audioCtx.resume().catch(() => {}); silentAudio.play().catch(() => {}); startMusicBox(); }
+    });
 
     /* เสียงเคาะแก้วคริสตัล: เสียงหลักใส + เสียงสะท้อนแบบแก้ว (inharmonic) ที่จางเร็ว */
     const GLASS_PARTIALS = [
@@ -904,8 +944,8 @@
 
     audioBtn.addEventListener('click', () => {
       isMuted = !isMuted;
-      if (isMuted) { audioIcon.innerHTML = ICON_OFF; stopMusicBox(); }
-      else { audioIcon.innerHTML = ICON_ON; startMusicBox(); }
+      if (isMuted) { audioIcon.innerHTML = ICON_OFF; stopMusicBox(); silentAudio.pause(); }
+      else { audioIcon.innerHTML = ICON_ON; unlockAudio(); }
     });
 
     const myConfetti = (window.confetti)
@@ -1050,14 +1090,18 @@
     }
 
     /* ---------- จำกัด 1 ครั้งต่อเครื่อง ---------- */
+    // true = หมุนได้ 1 ครั้งต่อเครื่อง (รีเฟรชแล้วจะเห็นผลเดิม) / false = รีเฟรชแล้วหมุนใหม่ได้
+    const ONE_SPIN_PER_DEVICE = true;
     const STORAGE_KEY = 'catalog-lucky-wheel-xmas';
     // ใส่ ?reset=1 ต่อท้ายลิงก์ เพื่อล้างสิทธิ์ตอนทดสอบ
     try { if (new URLSearchParams(location.search).has('reset')) localStorage.removeItem(STORAGE_KEY); } catch (e) {}
 
     function saveResult(prizeIndex, angle) {
+      if (!ONE_SPIN_PER_DEVICE) return;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ prizeIndex, angle, at: Date.now() })); } catch (e) {}
     }
     function loadResult() {
+      if (!ONE_SPIN_PER_DEVICE) return null;
       try {
         const v = JSON.parse(localStorage.getItem(STORAGE_KEY));
         if (v && Number.isInteger(v.prizeIndex) && rewards[v.prizeIndex]) return v;
@@ -1135,7 +1179,6 @@
 
       wheelFrame.addEventListener('pointerdown', e => {
         if (hasSpun) return;
-        initAudio();
         dragging = true;
         lastAngle = angleAt(e);
         samples = [{ t: performance.now(), r: currentRotation }];
@@ -1191,10 +1234,6 @@
       showResult(prev.prizeIndex);
     })();
 
-    window.addEventListener('click', () => {
-      initAudio();
-      if (!isMuted && !musicInterval) startMusicBox();
-    }, { once: true });
 
     drawWheel();
     if (document.fonts && document.fonts.ready) {
